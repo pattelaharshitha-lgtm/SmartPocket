@@ -104,24 +104,19 @@ export default function App() {
   const [form, setForm] = useState({});
   const [filter, setFilter] = useState("all");
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const res = await window.storage.get(STORAGE_KEY);
-        if (res && res.value) {
-          const parsed = JSON.parse(res.value);
-          setData({ ...defaultData, ...parsed });
-        }
-      } catch {}
-    })();
-  }, []);
+ useEffect(() => {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) setData(JSON.parse(saved));
+  } catch {}
+}, []);
 
-  const save = useCallback(async (updated) => {
-    setData(updated);
-    try {
-      await window.storage.set(STORAGE_KEY, JSON.stringify(updated));
-    } catch {}
-  }, []);
+const save = useCallback((updated) => {
+  setData(updated);
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+  } catch {}
+}, []);
 
   const totalPocketed = data.pockets.reduce((s, p) => s + (p.amount || 0), 0);
   const totalSaved = (data.savings || []).reduce((s, g) => s + (g.saved || 0), 0);
